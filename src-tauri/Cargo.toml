@@ -1,0 +1,28 @@
+[package]
+name = "explorer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+resolver = "3"
+publish = false
+description = "A small, fast file explorer for macOS"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ignore = "0.4"
+unicode-normalization = "0.1"
+libc = "0.2"
+xattr = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = true

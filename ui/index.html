@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <!-- Icon sprite: referenced with <use href="#i-…">. Stroke icons inherit stroke styles from `.stroke`. -->
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3.5M4 7.5 8 3.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.5v9M3.5 8h9"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m4.75 4.75 6.5 6.5m0-6.5-6.5 6.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3.25 3.25"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 7.25 8 2.75l5.5 4.5M4 6.25v7h3v-3.5h2v3.5h3v-7"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 16 16"><rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25"/><path d="M5.75 13.75h4.5M8 11.25v2.5"/></symbol>
+    <symbol id="i-documents" viewBox="0 0 16 16"><path d="M3.75 1.75h5.5l3 3v9.5h-8.5z"/><path d="M9 1.75v3.25h3.25M6 8.25h4M6 10.75h4"/></symbol>
+    <symbol id="i-downloads" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25"/><path d="M8 4.75v6M5.5 8.5 8 11l2.5-2.5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 16 16"><rect x="1.75" y="4.75" width="12.5" height="6.5" rx="1.5"/><path d="M11 8h.5"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 16 16">
+      <path fill="currentColor" d="M1.5 4A1.5 1.5 0 0 1 3 2.5h3.1a1 1 0 0 1 .7.3L8 4h5a1.5 1.5 0 0 1 1.5 1.5V12a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12z"/>
+      <path fill="#fff" fill-opacity=".28" d="M1.5 6.25h13V12a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12z"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 16 16">
+      <path fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".55" stroke-linejoin="round" d="M3.5 1.5h5.75l3.25 3.25v9.75h-9z"/>
+      <path fill="none" stroke="currentColor" stroke-opacity=".55" stroke-linejoin="round" d="M9.25 1.5v3.25h3.25"/>
+    </symbol>
+    <symbol id="i-app" viewBox="0 0 16 16">
+      <rect fill="currentColor" x="1.75" y="1.75" width="12.5" height="12.5" rx="3"/>
+      <path fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M5.5 11 8 5l2.5 6M6.3 9.2h3.4"/>
+    </symbol>
+  </svg>
+
+  <nav id="tabs" aria-label="Tabs">
+    <button id="new-tab" class="icon-button" title="New tab (⌘T)" aria-label="New tab">
+      <svg class="icon stroke"><use href="#i-plus"/></svg>
+    </button>
+  </nav>
+
+  <div id="toolbar">
+    <div class="button-group">
+      <button id="back" class="icon-button" title="Back (⌘[)" aria-label="Back" disabled>
+        <svg class="icon stroke"><use href="#i-back"/></svg>
+      </button>
+      <button id="forward" class="icon-button" title="Forward (⌘])" aria-label="Forward" disabled>
+        <svg class="icon stroke"><use href="#i-forward"/></svg>
+      </button>
+      <button id="up" class="icon-button" title="Enclosing folder (⌘↑)" aria-label="Enclosing folder">
+        <svg class="icon stroke"><use href="#i-up"/></svg>
+      </button>
+    </div>
+
+    <div id="pathbar" title="Click to type a path (⌘L)">
+      <div id="crumbs"></div>
+      <input id="path-input" type="text" spellcheck="false" autocomplete="off" autocorrect="off"
+             autocapitalize="off" aria-label="Folder path" hidden>
+    </div>
+
+    <label class="search-field">
+      <svg class="icon stroke"><use href="#i-search"/></svg>
+      <input id="search" type="text" spellcheck="false" autocomplete="off" autocorrect="off"
+             autocapitalize="off" placeholder="Search" aria-label="Search">
+    </label>
+    <button id="toggle-recursive" class="toggle" aria-pressed="false" title="Also search inside subfolders">Subfolders</button>
+    <button id="toggle-dirs" class="toggle" aria-pressed="false" title="Match folder names too">Folders</button>
+    <button id="toggle-hidden" class="toggle toggle-icon" aria-pressed="false" title="Show hidden files (⌘⇧.)" aria-label="Show hidden files">
+      <svg class="icon stroke"><use href="#i-eye"/></svg>
+    </button>
+  </div>
+
+  <div id="main">
+    <aside id="sidebar" aria-label="Places"></aside>
+    <div id="list" tabindex="0">
+      <div id="list-header">
+        <div class="col col-name" data-sort="name">Name<span class="arrow"></span></div>
+        <div class="col col-folder">Folder</div>
+        <div class="col" data-sort="modified">Modified<span class="arrow"></span></div>
+        <div class="col col-size" data-sort="size">Size<span class="arrow"></span></div>
+        <div class="col" data-sort="lastOpened">Last opened<span class="arrow"></span></div>
+      </div>
+      <div id="rows"></div>
+      <div id="list-message" hidden></div>
+    </div>
+  </div>
+
+  <footer id="status">
+    <span id="status-info"></span>
+    <span id="status-message" role="status"></span>
+  </footer>
+</body>
+</html>
